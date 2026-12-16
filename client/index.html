@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b2545" />
+  <title>Snowball Scramble</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background: #0b2545; color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .screen { position: absolute; inset: 0; display: none; }
+    .screen.active { display: flex; }
+
+    /* Home and lobby share a centred card layout. */
+    .menu { flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center; }
+    h1 { margin: 0; font-size: clamp(32px, 8vw, 56px); letter-spacing: 1px; }
+    h2 { margin: 0; font-size: 20px; font-weight: 600; opacity: 0.85; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    button, input {
+      font: inherit; font-size: 18px; border-radius: 12px; border: none; padding: 12px 20px;
+    }
+    button { background: #e63946; color: #fff; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #1d4e89; }
+    button:disabled { opacity: 0.4; cursor: default; }
+    input {
+      width: 140px; text-align: center; text-transform: uppercase; letter-spacing: 6px;
+      background: #fff; color: #0b2545; font-weight: 700;
+    }
+    .error { color: #ffb4a2; min-height: 1.2em; }
+
+    /* Elf picker. Taken elves are greyed out. */
+    .avatars { display: grid; grid-template-columns: repeat(3, 96px); gap: 10px; }
+    .avatar {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 10px 4px; border-radius: 14px; background: #13315c; border: 3px solid transparent;
+      font-size: 15px; font-weight: 600; color: #fff;
+    }
+    .avatar .dot { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; }
+    .avatar.selected { border-color: #fff; }
+    .avatar.taken { opacity: 0.35; }
+
+    .code { font-size: clamp(48px, 14vw, 88px); font-weight: 800; letter-spacing: 10px; }
+    .players { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 18px; }
+    .players .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+    /* Game screen: canvas fills the screen, overlay shows countdown and results. */
+    #game { background: #0b2545; }
+    #canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    #overlay {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      background: rgba(11, 37, 69, 0.55); text-align: center; pointer-events: none;
+    }
+    #overlay.show { display: flex; }
+    #overlay button { pointer-events: auto; }
+    #bigText { font-size: clamp(40px, 12vw, 96px); font-weight: 800; text-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    #results { font-size: 20px; line-height: 1.6; }
+    .hint { font-size: 14px; opacity: 0.7; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <!-- Home: pick an elf, then create a room or join with a code. -->
+  <section id="home" class="screen menu active">
+    <h1>❄️ Snowball Scramble</h1>
+    <h2>Pick your elf</h2>
+    <div id="homeAvatars" class="avatars"></div>
+    <div class="row">
+      <button id="createBtn">Create room</button>
+    </div>
+    <div class="row">
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" />
+      <button id="joinBtn" class="secondary">Join</button>
+    </div>
+    <div id="homeError" class="error"></div>
+    <p class="hint">Phone: left thumb moves, tap the right side to throw there. Computer: WASD or arrows to move, click to throw. Stand still to pack more snowballs.</p>
+  </section>
+
+  <!-- Lobby: share the code, change elf, start when everyone is in. -->
+  <section id="lobby" class="screen menu">
+    <h2>Room code</h2>
+    <div id="lobbyCode" class="code"></div>
+    <ul id="lobbyPlayers" class="players"></ul>
+    <div id="lobbyAvatars" class="avatars"></div>
+    <button id="startBtn">Start game</button>
+    <p class="hint">Share the code with up to 3 others. Anyone in the room can start.</p>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="screen">
+    <canvas id="canvas"></canvas>
+    <div id="overlay">
+      <div id="bigText"></div>
+      <div id="results"></div>
+      <button id="rematchBtn">Play again</button>
+    </div>
+  </section>
+
+  <script src="/main.js"></script>
+</body>
+</html>

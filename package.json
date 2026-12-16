@@ -1,0 +1,24 @@
+{
+  "name": "christmas-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Snowball Scramble: a small multiplayer snowball game for family and friends",
+  "scripts": {
+    "build": "esbuild server/index.ts --bundle --platform=node --packages=external --outfile=dist/server.js && esbuild client/main.ts --bundle --minify --outfile=dist/main.js",
+    "start": "node dist/server.js",
+    "dev": "npm run build && npm start",
+    "typecheck": "tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --types node server/index.ts client/main.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
+  }
+}
