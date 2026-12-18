@@ -5,7 +5,7 @@ import {
   WORLD_W, WORLD_H, PLAYER_RADIUS, BALL_RADIUS, MAX_AMMO, FORT_HP, AVATARS,
   StateMsg, PlayerView,
 } from '../shared/types';
-import type { Point } from './input';
+import type { Point, Stick } from './input';
 
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
@@ -43,7 +43,7 @@ export class Renderer {
   }
 
   // prev and curr are the last two server updates; t (0 to 1) is how far to blend between them.
-  draw(prev: StateMsg | null, curr: StateMsg, t: number, myId: number, joyStart: Point | null, joyNow: Point | null): void {
+  draw(prev: StateMsg | null, curr: StateMsg, t: number, myId: number, sticks: (Stick | null)[]): void {
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#0b2545';
@@ -86,17 +86,39 @@ export class Renderer {
 
     this.drawHud(curr, myId);
 
-    // Joystick is drawn in screen pixels.
-    if (joyStart && joyNow) {
-      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    // Screen-space extras: my snowball count and the thumb sticks.
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const me = curr.players.find((p) => p.id === myId);
+    if (me && curr.phase === 'playing') this.drawAmmoBar(me.ammo);
+    for (const stick of sticks) {
+      if (!stick) continue;
+      ctx.strokeStyle = 'rgba(11, 37, 69, 0.35)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(joyStart.x, joyStart.y, 50, 0, Math.PI * 2);
+      ctx.arc(stick.start.x, stick.start.y, 50, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillStyle = 'rgba(11, 37, 69, 0.35)';
       ctx.beginPath();
-      ctx.arc(joyNow.x, joyNow.y, 22, 0, Math.PI * 2);
+      ctx.arc(stick.now.x, stick.now.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Large snowball counter at the bottom centre, sized in screen pixels so it stays readable on phones.
+  private drawAmmoBar(ammo: number): void {
+    const ctx = this.ctx;
+    const size = 14;
+    const gap = 12;
+    const total = MAX_AMMO * size * 2 + (MAX_AMMO - 1) * gap;
+    const x0 = window.innerWidth / 2 - total / 2 + size;
+    const y = window.innerHeight - size - 14;
+    ctx.fillStyle = 'rgba(11, 37, 69, 0.45)';
+    roundRect(ctx, x0 - size - 10, y - size - 8, total + 20, size * 2 + 16, size + 8);
+    ctx.fill();
+    for (let i = 0; i < MAX_AMMO; i++) {
+      ctx.fillStyle = i < ammo ? '#ffffff' : 'rgba(255, 255, 255, 0.2)';
+      ctx.beginPath();
+      ctx.arc(x0 + i * (size * 2 + gap), y, size, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -185,11 +207,11 @@ export class Renderer {
     ctx.fillStyle = '#0b2545';
     ctx.fillText(av.name, p.x, p.y - r * 2.1);
     for (let i = 0; i < MAX_AMMO; i++) {
-      ctx.fillStyle = i < p.ammo ? '#ffffff' : 'rgba(11, 37, 69, 0.15)';
-      ctx.strokeStyle = 'rgba(11, 37, 69, 0.4)';
-      ctx.lineWidth = 1;
+      ctx.fillStyle = i < p.ammo ? '#ffffff' : 'rgba(11, 37, 69, 0.2)';
+      ctx.strokeStyle = '#0b2545';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(p.x + (i - 1) * 10, p.y + r + 12, 4, 0, Math.PI * 2);
+      ctx.arc(p.x + (i - 1) * 15, p.y + r + 14, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }

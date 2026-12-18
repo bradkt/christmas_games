@@ -173,7 +173,7 @@ function frame(): void {
   if (currState && currState.phase !== 'lobby') {
     input.update();
     const t = Math.min(1, (performance.now() - currTime) / TICK_MS);
-    renderer.draw(prevState, currState, t, myId, input.joyStart, input.joyNow);
+    renderer.draw(prevState, currState, t, myId, [input.moveStick, input.aimStick]);
   }
   requestAnimationFrame(frame);
 }
